@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>شركة الأفق للسياحة والسفر</title>
+<title>Blue Butterfly Travel</title>
+
 <style>
 body {
     font-family: Tahoma;
@@ -12,15 +13,28 @@ body {
 header {
     background: #0a4d68;
     color: white;
-    padding: 40px;
+    padding: 50px;
     text-align: center;
+    position: relative;
+}
+.lang {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+}
+.lang button {
+    margin: 2px;
+    padding: 6px 12px;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
 }
 section {
     padding: 40px;
 }
 .services {
     display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
     gap: 20px;
 }
 .box {
@@ -28,6 +42,7 @@ section {
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 0 10px #ccc;
+    text-align: center;
 }
 footer {
     background: #0a4d68;
@@ -35,51 +50,56 @@ footer {
     text-align: center;
     padding: 15px;
 }
-button {
-    background: #ff9800;
-    color: white;
-    padding: 12px 20px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-}
 </style>
+
+<script>
+function setLang(lang) {
+    document.querySelectorAll("[data-ar]").forEach(el => {
+        el.innerText = el.dataset[lang];
+    });
+    document.body.dir = lang === "ar" ? "rtl" : "ltr";
+}
+</script>
 </head>
 
-<body>
+<body onload="setLang('ar')">
 
 <header>
-    <h1>شركة الأفق للسياحة والسفر</h1>
-    <p>نحو عالم من الرحلات المميزة</p>
-    <button>احجز رحلتك الآن</button>
+    <div class="lang">
+        <button onclick="setLang('ar')">عربي</button>
+        <button onclick="setLang('en')">English</button>
+    </div>
+
+    <h1 data-ar="بلو باترفلاي ترافيل" data-en="Blue Butterfly Travel"></h1>
+    <p data-ar="نحو عالم من الرحلات المميزة"
+       data-en="Towards a world of exceptional journeys"></p>
 </header>
 
 <section>
-    <h2>من نحن</h2>
-    <p>
-        شركة سياحية رائدة تقدم أفضل البرامج السياحية الداخلية والخارجية
-        بخبرة طويلة وأسعار تنافسية.
+    <h2 data-ar="من نحن" data-en="About Us"></h2>
+    <p data-ar="Blue Butterfly Travel شركة سياحة تقدم برامج مميزة داخل وخارج البلاد بخبرة واحترافية."
+       data-en="Blue Butterfly Travel is a travel company offering premium domestic and international travel programs with experience and professionalism.">
     </p>
 </section>
 
 <section>
-    <h2>خدماتنا</h2>
+    <h2 data-ar="خدماتنا" data-en="Our Services"></h2>
     <div class="services">
-        <div class="box">✈️ حجز تذاكر طيران</div>
-        <div class="box">🏨 حجز فنادق</div>
-        <div class="box">🚌 رحلات سياحية</div>
-        <div class="box">🕋 عمرة وحج</div>
+        <div class="box" data-ar="✈️ حجز تذاكر طيران" data-en="✈️ Flight Booking"></div>
+        <div class="box" data-ar="🏨 حجز فنادق" data-en="🏨 Hotel Booking"></div>
+        <div class="box" data-ar="🚌 رحلات سياحية" data-en="🚌 Tour Packages"></div>
+        <div class="box" data-ar="🕋 عمرة وحج" data-en="🕋 Umrah & Hajj"></div>
     </div>
 </section>
 
 <section>
-    <h2>تواصل معنا</h2>
+    <h2 data-ar="تواصل معنا" data-en="Contact Us"></h2>
     <p>📞 01000000000</p>
-    <p>📧 info@tourism.com</p>
+    <p>📧 info@bluebutterflytravel.com</p>
 </section>
 
 <footer>
-    © 2026 شركة الأفق للسياحة
+    © 2026 Blue Butterfly Travel
 </footer>
 
 </body>
