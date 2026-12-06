@@ -1,0 +1,137 @@
+const T = {
+  en: {
+    workspace:"Workspace",overview:"Overview",offers:"Rate offers",approvals:"Approvals",master:"Master workbook",audit:"Audit log",breadcrumb:"Operations",manualFirst:"Manual approval enabled",localMode:"Local rules · no AI API charges",eyebrow:"RATE INTELLIGENCE · EGYPT",title:"Hotel Rates Control Center",subtitle:"Review incoming offers, match them to your market, and update the master with confidence.",export:"Export updated Excel",offersToday:"Offers received",offersFoot:"Across the latest inbox batch",awaiting:"Awaiting approval",pendingFoot:"Human review required",matched:"Matched to master",matchedFoot:"Hotel + market alignment",approved:"Approved updates",approvedFoot:"Ready for Excel export",reviewTitle:"Offer review queue",reviewSub:"Rule-based suggestions need your review before approval.",all:"All",pending:"Pending",approvedTab:"Approved",allMarkets:"All markets",kazakhstan:"Kazakhstan",moldova:"Moldova",hotel:"Hotel / Supplier",stay:"Stay dates",market:"Market",rate:"Rate / night",supplements:"Supplements",match:"Match",decision:"Decision",empty:"Upload a master workbook and email, or add an offer manually.",noMaster:"No master workbook loaded",startBatch:"Start a review batch",uploadHint:"Upload your workbook, then add the supplier email (.eml or .txt).",masterUpload:"Master Excel workbook",masterHelp:".xlsx or .xlsm · original formulas retained",chooseExcel:"Choose Excel file",emailUpload:"Outlook supplier email",emailHelp:"Export from Outlook as .eml or Text Only (.txt); .msg is not supported",chooseEmail:"Choose email file",extract:"Extract & match locally",workflow:"How the workflow works",step1:"Upload master + email",step1sub:"Files are processed in this browser.",step2:"Rules find offer details",step2sub:"Hotel names, dates, currencies and rate patterns.",step3:"Review and correct",step3sub:"Edit fields, confirm market and supplements.",step4:"Approve, then export",step4sub:"Approved rates are added to the updated workbook.",safety:"No AI API is called. Keep every extracted offer pending until you verify it.",auditTitle:"Audit log",close:"Close",supplier:"Supplier",approve:"Approve",approvedTag:"Approved",reject:"Reject",rejectedTag:"Rejected",pendingTag:"Pending",unmatched:"Needs match review",matchedTag:"Matched",loading:"Applying local extraction rules…",needFiles:"Upload a master workbook and an email first, or add an offer manually.",apiMissing:"",apiError:"",noExtract:"No hotel or rate pattern was found. Try Text Only (.txt), or add the offer manually.",extractDone:"Rule suggestions added. Please review every field.",masterLoaded:"Master workbook loaded",emailLoaded:"Email loaded",exportDone:"Updated workbook exported",exportNeed:"Load a master workbook before exporting.",exportNone:"Approve at least one non-demo offer before exporting.",formulaSafe:"Formula cells are left unchanged; approved updates go to the audit sheet.",search:"Search hotel or supplier…",demo:"DEMO",edit:"Edit",addOffer:"+ Add manually",editOffer:"Review or edit offer",newOffer:"Add offer manually",marketField:"Market",startField:"Stay from",endField:"Stay to",rateField:"Rate",currencyField:"Currency",suppField:"Supplements / terms",save:"Save",saveApprove:"Save & approve",cancel:"Cancel",supplierField:"Supplier",hotelField:"Hotel",statusLocal:"Extracted locally; check before approval",duplicates:"Offers were matched to hotel names in the master.",noPrice:"Rate pattern not recognized; add or edit the offer manually.",matchTab:"Hotel tab found · confirm market",manualAdded:"Offer saved for review",editSaved:"Changes saved for review",errorFile:"Could not read this email. Save it as Text Only (.txt) and try again."
+  },
+  ar: {
+    workspace:"مساحة العمل",overview:"نظرة عامة",offers:"عروض الأسعار",approvals:"الموافقات",master:"ملف الماستر",audit:"سجل المراجعة",breadcrumb:"العمليات",manualFirst:"الموافقة اليدوية مفعّلة",localMode:"قواعد محلية · بلا رسوم API",eyebrow:"ذكاء الأسعار · مصر",title:"مركز التحكم في أسعار الفنادق",subtitle:"راجع العروض الواردة، وطابقها مع السوق، ثم حدّث ملف الماستر بثقة.",export:"تصدير Excel المحدّث",offersToday:"العروض المستلمة",offersFoot:"ضمن أحدث دفعة بريدية",awaiting:"بانتظار الموافقة",pendingFoot:"تتطلب مراجعة بشرية",matched:"مطابقة مع الماستر",matchedFoot:"توافق الفندق والسوق",approved:"تحديثات معتمدة",approvedFoot:"جاهزة للتصدير إلى Excel",reviewTitle:"قائمة مراجعة العروض",reviewSub:"الاقتراحات المستخرجة بالقواعد تحتاج مراجعتك قبل الاعتماد.",all:"الكل",pending:"معلّق",approvedTab:"معتمد",allMarkets:"كل الأسواق",kazakhstan:"كازاخستان",moldova:"مولدوفا",hotel:"الفندق / المورّد",stay:"تواريخ الإقامة",market:"السوق",rate:"السعر / الليلة",supplements:"الإضافات",match:"المطابقة",decision:"القرار",empty:"ارفع ملف الماستر والبريد، أو أضف عرضًا يدويًا.",noMaster:"لم يتم تحميل ملف الماستر",startBatch:"بدء دفعة مراجعة",uploadHint:"ارفع ملف الماستر ثم بريد المورّد بصيغة ‎.eml أو ‎.txt.",masterUpload:"ملف الماستر Excel",masterHelp:"‎.xlsx أو ‎.xlsm · الاحتفاظ بالصيغ الأصلية",chooseExcel:"اختيار ملف Excel",emailUpload:"بريد المورّد من Outlook",emailHelp:"صدّر من Outlook كنص ‎.txt أو ‎.eml؛ صيغة ‎.msg غير مدعومة",chooseEmail:"اختيار ملف البريد",extract:"استخراج ومطابقة محليًا",workflow:"خطوات العمل",step1:"رفع الماستر والبريد",step1sub:"تتم المعالجة داخل هذا المتصفح.",step2:"القواعد تبحث عن تفاصيل العرض",step2sub:"أسماء الفنادق والتواريخ والعملات وأنماط الأسعار.",step3:"راجع وصحّح البيانات",step3sub:"عدّل الحقول وتحقق من السوق والإضافات.",step4:"اعتماد ثم تصدير",step4sub:"تُضاف الأسعار المعتمدة إلى ملف محدّث.",safety:"لا يتم استدعاء ذكاء اصطناعي مدفوع. اترك كل عرض معلّقًا حتى تتحقق منه.",auditTitle:"سجل المراجعة",close:"إغلاق",supplier:"المورّد",approve:"اعتماد",approvedTag:"معتمد",reject:"رفض",rejectedTag:"مرفوض",pendingTag:"معلّق",unmatched:"تحتاج مراجعة المطابقة",matchedTag:"مطابق",loading:"جارٍ تطبيق قواعد الاستخراج محليًا…",needFiles:"ارفع الماستر والبريد أولًا، أو أضف عرضًا يدويًا.",apiMissing:"",apiError:"",noExtract:"لم نعثر على نمط لفندق أو سعر. جرّب حفظ البريد كنص ‎.txt أو أضف العرض يدويًا.",extractDone:"أُضيفت اقتراحات بالقواعد. راجع كل الحقول.",masterLoaded:"تم تحميل ملف الماستر",emailLoaded:"تم تحميل البريد",exportDone:"تم تصدير ملف Excel المحدّث",exportNeed:"حمّل ملف الماستر قبل التصدير.",exportNone:"اعتمد عرضًا حقيقيًا واحدًا على الأقل قبل التصدير.",formulaSafe:"تُترك خلايا الصيغ كما هي؛ وتُضاف التحديثات المعتمدة إلى ورقة المراجعة.",search:"ابحث عن فندق أو مورّد…",demo:"تجريبي",edit:"تعديل",addOffer:"+ إضافة يدويًا",editOffer:"مراجعة أو تعديل العرض",newOffer:"إضافة عرض يدويًا",marketField:"السوق",startField:"بداية الإقامة",endField:"نهاية الإقامة",rateField:"السعر",currencyField:"العملة",suppField:"الإضافات / الشروط",save:"حفظ",saveApprove:"حفظ واعتماد",cancel:"إلغاء",supplierField:"المورّد",hotelField:"الفندق",statusLocal:"مستخرج محليًا؛ راجعه قبل الاعتماد",duplicates:"تمت مطابقة العروض مع أسماء الفنادق في الماستر.",noPrice:"لم نتعرف على نمط السعر؛ أضف العرض أو عدّله يدويًا.",matchTab:"وُجدت ورقة الفندق · تحقق من السوق",manualAdded:"تم حفظ العرض للمراجعة",editSaved:"تم حفظ التعديلات للمراجعة",errorFile:"تعذرت قراءة البريد. احفظه بصيغة Text Only (.txt) ثم أعد المحاولة."
+  }
+};
+
+let lang="en", masterWorkbook=null, masterFile=null, masterRows=[], masterMode="table", emailText="";
+let offers=[
+  {id:"d1",hotel:"SAVOY",supplier:"Sunrise Travel",market:"Moldova",start:"2026-12-18",end:"2026-12-25",rate:148,currency:"USD",supplements:["HB","Child 50%"],confidence:94,status:"pending",demo:true},
+  {id:"d2",hotel:"GRAND OASIS",supplier:"Atlas Holidays",market:"Kazakhstan",start:"2027-01-04",end:"2027-01-08",rate:126,currency:"USD",supplements:["BB","New Year gala"],confidence:87,status:"pending",demo:true},
+  {id:"d3",hotel:"SAVOY VILLAS",supplier:"Sunrise Travel",market:"Moldova",start:"2026-12-20",end:"2026-12-27",rate:172,currency:"USD",supplements:["AI","Transfer included"],confidence:96,status:"approved",demo:true}
+];
+let activeFilter="all", activeMarket="all", audit=[], editingOfferId=null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], t=k=>T[lang][k]||k;
+function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3600)}
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function setLang(){document.documentElement.lang=lang;$("#app").dir=lang==="ar"?"rtl":"ltr";$$('[data-t]').forEach(el=>{if(T[lang][el.dataset.t])el.textContent=T[lang][el.dataset.t]});$("#langBtn").textContent=lang==="en"?"العربية":"English";$("#search").placeholder=t("search");render()}
+function norm(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\u0600-\u06ff]+/g," ").trim()}
+function findHeader(headers,terms){return headers.findIndex(h=>terms.some(term=>norm(h).includes(norm(term))))}
+
+function parseMaster(wb){
+  masterRows=[];const first=wb.worksheets[0];if(!first)return;
+  const headers=first.getRow(1).values.slice(1).map(v=>String(v||""));
+  const cols={hotel:findHeader(headers,["hotel","property","الفندق"]),market:findHeader(headers,["market","destination","region","السوق"]),rate:findHeader(headers,["rate","price","room rate","السعر"]),currency:findHeader(headers,["currency","العملة"]),supp:findHeader(headers,["supplement","meal","board","supplements","الإضافات"]),start:findHeader(headers,["from","start","check in","valid from","من"]),end:findHeader(headers,["to","end","check out","valid to","إلى"])};
+  if(cols.hotel>=0&&cols.rate>=0){
+    masterMode="table";
+    first.eachRow((row,index)=>{if(index===1)return;const values=row.values.slice(1);if(values[cols.hotel])masterRows.push({row:index,hotel:String(values[cols.hotel]),market:cols.market>=0?String(values[cols.market]||""):"",cols})});
+    $("#masterStatus").textContent=t("masterLoaded")+": "+masterFile.name+" · "+masterRows.length+" rows";
+  }else{
+    masterMode="hotel-tabs";
+    masterRows=wb.worksheets.slice(1).filter(s=>!/^sheet\d+$/i.test(s.name)&&!/^(hotels list|ai rate updates)$/i.test(s.name)).map(s=>({row:null,sheetName:s.name,hotel:s.name,market:"",cols:null}));
+    $("#masterStatus").textContent=t("masterLoaded")+": "+masterFile.name+" · "+masterRows.length+" hotel tabs"+(lang==="ar"?" · راجع السوق يدويًا":" · market review required");
+  }
+}
+
+function matchOffer(offer){
+  offer.masterRow=null;offer.masterSheet=null;if(!masterRows.length){offer.confidence=0;return}
+  const name=norm(offer.hotel),market=norm(offer.market);let best=null,score=0;
+  for(const candidate of masterRows){const hotel=norm(candidate.hotel),mk=norm(candidate.market);const s=(hotel===name?78:hotel.includes(name)||name.includes(hotel)?66:0)+(market&&mk?(mk===market?22:mk.includes(market)||market.includes(mk)?12:0):0);if(s>score){score=s;best=candidate}}
+  if(score>=65){if(best.sheetName)offer.masterSheet=best.sheetName;else offer.masterRow=best.row}offer.confidence=Math.min(99,score);
+}
+
+async function readTextFile(file){
+  const buffer=await file.arrayBuffer(), bytes=new Uint8Array(buffer);
+  if(bytes.length>=2&&bytes[0]===0xff&&bytes[1]===0xfe)return new TextDecoder("utf-16le").decode(buffer).replace(/^\uFEFF/,"");
+  if(bytes.length>=2&&bytes[0]===0xfe&&bytes[1]===0xff)return new TextDecoder("utf-16be").decode(buffer).replace(/^\uFEFF/,"");
+  const utf8=new TextDecoder("utf-8").decode(buffer);
+  if(utf8.includes("\u0000"))return new TextDecoder("utf-16le").decode(buffer).replace(/^\uFEFF/,"");
+  return utf8.replace(/^\uFEFF/,"");
+}
+function cleanEmailText(text){
+  let value=String(text||"").replace(/\r/g,"").replace(/=\n/g,"");
+  if(/Content-Transfer-Encoding:\s*quoted-printable/i.test(value))value=value.replace(/=([0-9a-f]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
+  value=value.replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&");
+  return value;
+}
+function parseDateTokens(text){
+  const matches=[...String(text).matchAll(/\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b|\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})\b/g)];
+  return matches.map(m=>{let y,mo,d;if(m[1]){y=m[1];mo=m[2];d=m[3]}else{d=m[4];mo=m[5];y=m[6]}return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")});
+}
+function extractMoney(lines){
+  const joined=lines.join(" ");
+  const currencyPattern=/(?:USD|US\$|EUR|EURO|GBP|EGP|AED|SAR|KZT|RUB|\$|€|£)\s*([0-9][0-9,.]*)|([0-9][0-9,.]*)\s*(USD|EUR|GBP|EGP|AED|SAR|KZT|RUB)\b/gi;
+  let m=currencyPattern.exec(joined);
+  if(m){const raw=m[1]||m[2];const code=(m[0].match(/USD|US\$|EUR|EURO|GBP|EGP|AED|SAR|KZT|RUB/i)||[])[0]||({"$":"USD","€":"EUR","£":"GBP"}[m[0].trim()[0]]||"");return{rate:Number(raw.replace(/,/g,"")),currency:code.toUpperCase().replace("US$","USD").replace("EURO","EUR")}}
+  const labeled=joined.match(/(?:rate|price|budget|single|double|twin|room|net|السعر|سعر)\s*[:=\-]?\s*([0-9][0-9,.]*)/i);
+  if(labeled)return{rate:Number(labeled[1].replace(/,/g,"")),currency:""};
+  return{rate:0,currency:""};
+}
+function detectMarket(lines){const text=lines.join(" ");if(/\b(moldova|moldovan|moldovian)\b/i.test(text)||/مولدوف/i.test(text))return"Moldova";if(/\b(kazakhstan|kazakh|kazakhstanian)\b/i.test(text)||/كازاخستان/i.test(text))return"Kazakhstan";return""}
+function detectSupplements(lines){const patterns=[/\b(?:BB|HB|FB|AI|RO|B&B)\b/i,/half board|full board|all inclusive|bed and breakfast/i,/child(?:ren)?[^\n,;]*/i,/gala[^\n,;]*/i,/supplement[^\n,;]*/i,/transfer[^\n,;]*/i,/tax(?:es)?[^\n,;]*/i,/extra bed[^\n,;]*/i,/cancellation[^\n,;]*/i];const result=[];for(const line of lines){for(const pattern of patterns){const match=line.match(pattern);if(match&&!result.some(x=>norm(x)===norm(match[0])))result.push(match[0].trim())}}return result.slice(0,8)}
+function supplierFrom(lines){const line=lines.find(x=>/^\s*(from|supplier|vendor|المورد|من)\s*:/i.test(x));return line?line.replace(/^\s*(from|supplier|vendor|المورد|من)\s*:\s*/i,"").trim():""}
+function localRuleExtraction(email){
+  const lines=cleanEmailText(email).split(/\n+/).map(x=>x.replace(/[\t ]+/g," ").trim()).filter(Boolean);if(!lines.length)return[];
+  const known=masterRows.slice().sort((a,b)=>norm(b.hotel).length-norm(a.hotel).length), found=[];
+  for(let i=0;i<lines.length;i++){
+    const lineNorm=norm(lines[i]);const hotel=known.find(row=>lineNorm.includes(norm(row.hotel)));
+    if(!hotel||found.some(x=>x.masterSheet===hotel.sheetName&&x.hotel===hotel.hotel))continue;
+    let stop=Math.min(lines.length,i+5);for(let j=i+1;j<stop;j++){if(known.some(row=>norm(lines[j]).includes(norm(row.hotel)))){stop=j;break}}
+    const context=lines.slice(i,stop), dates=parseDateTokens(context.join(" ")), money=extractMoney(context);
+    found.push({id:crypto.randomUUID(),hotel:hotel.hotel,supplier:supplierFrom(lines),market:detectMarket(context),start:dates[0]||"",end:dates[1]||"",rate:money.rate,currency:money.currency,supplements:detectSupplements(context),confidence:hotel.sheetName?78:90,status:"pending",masterRow:hotel.row,masterSheet:hotel.sheetName||null,ruleNote:"Local text pattern"});
+  }
+  if(!found.length){
+    for(let i=0;i<lines.length;i++){const money=extractMoney([lines[i]]);if(!money.rate)continue;const dates=parseDateTokens(lines[i]);found.push({id:crypto.randomUUID(),hotel:"Unmatched — edit hotel",supplier:supplierFrom(lines),market:detectMarket([lines[i]]),start:dates[0]||"",end:dates[1]||"",rate:money.rate,currency:money.currency,supplements:detectSupplements([lines[i]]),confidence:0,status:"pending",masterRow:null,masterSheet:null,ruleNote:"No hotel tab matched; verify manually"})}
+  }
+  return found;
+}
+
+function render(){
+  const q=$("#search").value.trim().toLowerCase();
+  const list=offers.filter(o=>(activeFilter==="all"||o.status===activeFilter)&&(activeMarket==="all"||String(o.market||"").toLowerCase().includes(activeMarket.toLowerCase()))&&(!q||(`${o.hotel} ${o.supplier} ${o.market}`).toLowerCase().includes(q)));
+  $("#rows").innerHTML=list.map(o=>{
+    const matchLabel=o.masterSheet?(lang==="ar"?t("matchTab"):"Hotel tab found · confirm market"):o.masterRow?t("matchedTag")+" · "+o.confidence+"%":t("unmatched");
+    const decision=o.demo?`<span class="demo-label">${t("demo")}</span>`:o.status==="approved"?`<button class="action approved" disabled>✓ ${t("approvedTag")}</button>`:o.status==="rejected"?`<span class="sub">${t("rejectedTag")}</span>`:`<button class="action" data-approve="${esc(o.id)}">${t("approve")}</button><button class="action reject" data-reject="${esc(o.id)}">${t("reject")}</button>`;
+    const edit=o.demo?"":`<button class="action" data-edit="${esc(o.id)}">${t("edit")}</button> `;
+    return `<tr><td><span class="hotel">${esc(o.hotel)}</span><span class="sub">${esc(o.supplier||"—")}</span></td><td>${esc(o.start||"—")}<span class="sub">to ${esc(o.end||"—")}</span></td><td>${esc(o.market||"—")}</td><td><span class="money">${esc(o.currency||"")} ${o.rate?Number(o.rate).toLocaleString():"—"}</span><span class="sub">per room / night</span></td><td>${(o.supplements||[]).slice(0,2).map(x=>`<span class="tag">${esc(x)}</span>`).join("")||"—"}</td><td><span class="conf ${o.confidence<90?"review":""}">${matchLabel}</span></td><td>${edit}${decision}</td></tr>`;
+  }).join("");
+  $("#empty").hidden=list.length>0;
+  $("#statOffers").textContent=String(offers.length).padStart(2,"0");$("#statPending").textContent=String(offers.filter(o=>o.status==="pending"&&!o.demo).length).padStart(2,"0");$("#statMatched").textContent=String(offers.filter(o=>o.masterRow||o.masterSheet).length).padStart(2,"0");$("#statApproved").textContent=String(offers.filter(o=>o.status==="approved"&&!o.demo).length).padStart(2,"0");$("#demoLabel").style.display=offers.some(o=>o.demo)?"inline-block":"none";
+  $$('[data-approve]').forEach(b=>b.onclick=()=>decide(b.dataset.approve,"approved"));$$('[data-reject]').forEach(b=>b.onclick=()=>decide(b.dataset.reject,"rejected"));$$('[data-edit]').forEach(b=>b.onclick=()=>openEditor(b.dataset.edit));
+}
+function decide(id,status){const offer=offers.find(x=>x.id===id);if(!offer)return;offer.status=status;audit.push({time:new Date().toLocaleString(),action:status,hotel:offer.hotel,rate:offer.rate});render();toast(status==="approved"?t("approvedTag"):t("rejectedTag"))}
+
+function openEditor(id=null){editingOfferId=id;const offer=id?offers.find(x=>x.id===id):{hotel:"",supplier:"",market:"",start:"",end:"",rate:"",currency:"",supplements:[]};$("#editTitle").textContent=t(id?"editOffer":"newOffer");$("#editHotel").value=offer.hotel||"";$("#editSupplier").value=offer.supplier||"";$("#editMarket").value=offer.market||"";$("#editStart").value=offer.start||"";$("#editEnd").value=offer.end||"";$("#editRate").value=offer.rate||"";$("#editCurrency").value=offer.currency||"";$("#editSupplements").value=(offer.supplements||[]).join(", ");$("#editModal").style.display="grid"}
+function saveEditedOffer(approve=false){
+  const values={hotel:$("#editHotel").value.trim(),supplier:$("#editSupplier").value.trim(),market:$("#editMarket").value.trim(),start:$("#editStart").value.trim(),end:$("#editEnd").value.trim(),rate:Number(String($("#editRate").value).replace(/,/g,""))||0,currency:$("#editCurrency").value.trim().toUpperCase(),supplements:$("#editSupplements").value.split(",").map(x=>x.trim()).filter(Boolean)};
+  if(!values.hotel){toast(lang==="ar"?"أدخل اسم الفندق أولًا.":"Enter a hotel name first.");return}
+  let offer=editingOfferId?offers.find(x=>x.id===editingOfferId):null;
+  if(offer){Object.assign(offer,values,{demo:false,status:approve?"approved":"pending"});audit.push({time:new Date().toLocaleString(),action:"Offer edited",hotel:offer.hotel,rate:offer.rate})}
+  else{offer={id:crypto.randomUUID(),...values,confidence:0,status:approve?"approved":"pending",masterRow:null,masterSheet:null,demo:false};offers.unshift(offer);audit.push({time:new Date().toLocaleString(),action:"Manual offer added",hotel:offer.hotel,rate:offer.rate})}
+  matchOffer(offer);$("#editModal").style.display="none";render();toast(t(approve?"approvedTag":editingOfferId?"editSaved":"manualAdded"));
+}
+
+$("#langBtn").onclick=()=>{lang=lang==="en"?"ar":"en";setLang()};$("#search").oninput=render;
+$$('[data-filter]').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;$$('[data-filter]').forEach(x=>x.classList.toggle("active",x===b));render()});
+$$('[data-market]').forEach(b=>b.onclick=()=>{activeMarket=b.dataset.market;$$('[data-market]').forEach(x=>x.classList.toggle("active",x===b));render()});
+$("#masterFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());masterWorkbook=wb;masterFile=file;parseMaster(wb);$("#masterFileName").textContent=file.name;toast(t("masterLoaded"))}catch{toast("Could not read workbook. Please use .xlsx/.xlsm.")}};
+$("#emailFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{emailText=await readTextFile(file);$("#emailFileName").textContent=file.name;$("#progress").textContent=t("emailLoaded")}catch{$("#progress").textContent=t("errorFile")}};
+$("#processBtn").onclick=()=>{if(!masterFile||!emailText){toast(t("needFiles"));return}$("#progress").textContent=t("loading");const extracted=localRuleExtraction(emailText);if(!extracted.length){$("#progress").textContent=t("noExtract");return}offers=offers.filter(o=>!o.demo);for(const offer of extracted){matchOffer(offer);offers.unshift(offer);audit.push({time:new Date().toLocaleString(),action:"Local rule extraction",hotel:offer.hotel,rate:offer.rate})}$("#progress").textContent=t("extractDone");render();toast(t("extractDone"))};
+$("#addOfferBtn").onclick=()=>openEditor();$("#cancelEdit").onclick=()=>$("#editModal").style.display="none";$("#saveOffer").onclick=()=>saveEditedOffer(false);$("#saveApprove").onclick=()=>saveEditedOffer(true);$("#editModal").onclick=e=>{if(e.target.id==="editModal")e.currentTarget.style.display="none"};
+
+$("#exportBtn").onclick=async()=>{
+  if(!masterWorkbook){toast(t("exportNeed"));return}const approved=offers.filter(o=>o.status==="approved"&&!o.demo&&Number(o.rate)>0);if(!approved.length){toast(t("exportNone"));return}
+  try{
+    const wb=masterWorkbook,ws=wb.worksheets[0],staged=[];
+    for(const offer of approved){if(masterMode!=="table"){staged.push(offer);continue}const master=masterRows.find(x=>x.row===offer.masterRow),row=offer.masterRow?ws.getRow(offer.masterRow):null,rateCol=master?.cols.rate;if(row&&rateCol>=0){const cell=row.getCell(rateCol+1);if(!cell.formula&&cell.type!==ExcelJS.ValueType.Formula){cell.value=Number(offer.rate);row.commit()}else staged.push(offer)}else staged.push(offer)}
+    if(staged.length){let auditWs=wb.getWorksheet("AI Rate Updates");if(!auditWs)auditWs=wb.addWorksheet("AI Rate Updates");auditWs.columns=[{header:"Hotel",key:"hotel",width:30},{header:"Supplier",key:"supplier",width:24},{header:"Market",key:"market",width:16},{header:"Valid from",key:"start",width:16},{header:"Valid to",key:"end",width:16},{header:"Approved rate",key:"rate",width:16},{header:"Currency",key:"currency",width:12},{header:"Supplements / terms",key:"supp",width:34},{header:"Matched master row / tab",key:"masterRef",width:28},{header:"Market review",key:"marketReview",width:24},{header:"Status",key:"status",width:20}];auditWs.getRow(1).font={bold:true,color:{argb:"FFFFFFFF"}};auditWs.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF173F37"}};for(const o of staged)auditWs.addRow({hotel:o.hotel,supplier:o.supplier,market:o.market,start:o.start,end:o.end,rate:Number(o.rate),currency:o.currency,supp:(o.supplements||[]).join("; "),masterRef:o.masterSheet?"Sheet: "+o.masterSheet:o.masterRow||"Needs matching",marketReview:masterMode==="hotel-tabs"?"Manual confirmation required":"See match score",status:"Manually approved"})}
+    const buffer=await wb.xlsx.writeBuffer(),link=document.createElement("a");link.href=URL.createObjectURL(new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));link.download=(masterFile.name.replace(/\.(xlsx|xlsm)$/i,"")||"Hotel_Rates_Master")+"_updated.xlsx";link.click();URL.revokeObjectURL(link.href);audit.push({time:new Date().toLocaleString(),action:"Excel exported",hotel:approved.length+" approved rows",rate:""});toast(t("exportDone"));
+  }catch{toast("Export failed. Please reopen the master and try again.")}
+};
+
+function openAudit(){$("#auditText").innerHTML=audit.length?audit.slice().reverse().map(x=>`<div style="padding:8px 0;border-bottom:1px solid #eee"><b>${esc(x.action)}</b> · ${esc(x.hotel)} ${x.rate?"· "+esc(x.rate):""}<span class="sub">${esc(x.time)}</span></div>`).join(""):"No actions recorded yet.";$("#modal").style.display="grid"}
+$("#auditBtn").onclick=openAudit;$("#closeModal").onclick=()=>$("#modal").style.display="none";$("#modal").onclick=e=>{if(e.target.id==="modal")e.currentTarget.style.display="none"};
+render();

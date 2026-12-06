@@ -1,39 +1,31 @@
 # Hotel Rates Control Center
 
-Cloud-ready first version for reviewing hotel rate offers from Outlook email and updating an uploaded Excel master after manual approval.
+Browser-based hotel rate review and Excel export. The app now uses local text rules instead of a paid AI API.
 
-## What is included
+## Current workflow
 
-- Mixed Arabic / English responsive dashboard with a language switch.
-- Excel master upload (`.xlsx` / `.xlsm`) and Outlook email upload (`.eml`, `.txt`, or saved email HTML).
-- Server-side AI extraction endpoint. The API key stays on the cloud server.
-- Hotel and market matching against the first worksheet's header row.
-- Manual approve / reject queue and an in-session audit log.
-- Export of approved rates to the matching master rate cell when it is a value cell. Formula cells and unmatched rows are written to an `AI Rate Updates` worksheet.
-- The original master file on disk is never edited; export downloads a separate `_updated.xlsx` copy.
+- Upload the Excel master and an Outlook email saved as `.txt`, `.eml`, or `.html`.
+- The browser looks for hotel names from the uploaded master, date ranges, currency and rate patterns, and common supplement terms.
+- Each suggestion stays pending. Edit its fields, verify the market, then approve or reject it.
+- Export a separate `_updated.xlsx` file. The original file on disk is never edited.
+- No OpenAI API call, API key, or server-side email processing is used. The workbook and email text are processed in the browser; review state is not saved after the page is closed or refreshed.
 
-## Run locally
+## Rules-based limits
 
-This project uses Vercel Functions. Install the Vercel CLI, then from this folder run `vercel dev`. Set `OPENAI_API_KEY` in a local `.env` file (never commit it). Optionally set `OPENAI_MODEL`.
+This is pattern matching, not AI. Supplier layouts vary, so extraction can miss rates or misread a line. It does not invent missing values: inspect and edit every offer before approving it. Binary Outlook `.msg` files are not supported; export as Text Only (`.txt`) or `.eml`. Email attachments such as PDF rate sheets are not parsed in this version.
 
-ExcelJS is loaded from jsDelivr in the browser. Use a network-connected browser when opening the app.
+The app recognizes hotel names that appear in the master workbook. For the current multi-sheet master, it matches a hotel tab by name and flags the market for manual confirmation. Approved results for this template are added to `AI Rate Updates`; the app does not guess which hotel/date/market cell to overwrite. In a simple tabular workbook, it updates only a matched non-formula rate cell. Formula cells and supplement columns are left unchanged. ExcelJS may not preserve every advanced Excel feature, so validate exported copies before operational use.
 
-## Deploy to cloud
+The visible `DEMO` rows are examples only and cannot be exported as approved updates.
 
-Import `08_WebApp` as the project root in Vercel, deploy, then add `OPENAI_API_KEY` as a server-side environment variable and redeploy. The API endpoint is `/api/extract`.
+## Deploy on Vercel
 
-Before sharing a live URL, turn on deployment access protection for the project. The first version does not include user accounts or database persistence.
+The repository root contains `index.html`, `app.js`, and `vercel.json`; use `./` as the Root Directory and the `Other` preset. No environment variables or build command are required. Commit and push changes to GitHub to trigger a new deployment.
 
-## Data handling
+After the no-API version is deployed, remove the old `OPENAI_API_KEY` environment variable from the Vercel project. The app does not need it anymore. Keep deployment access protection enabled if the dashboard contains internal rates.
 
-The workbook is opened and edited in the browser. The uploaded email text is sent to this app's `/api/extract` endpoint, then forwarded to the configured OpenAI API for extraction. The API key remains server-side; the extraction request disables response storage. Neither uploads nor approval state are saved to a database in this version.
-
-## Workbook expectations and limits
-
-The app supports a simple table with a header row when hotel and rate columns can be detected. It also detects the multi-sheet hotel template currently in `01_Master` by using hotel worksheet names as matching candidates. For this custom template, the offer queue flags the market for manual review and approved offers are added to `AI Rate Updates`; the app does not guess which date/market/room cells to overwrite. For simple tabular workbooks, a manually approved rate is written to a matching non-formula rate cell. Formula cells and unmatched rates are recorded on the audit sheet. Existing sheets, cell values, formulas, and supplements are loaded into the export workbook. ExcelJS cannot guarantee preservation of every advanced Excel feature (for example some external connections, slicers, or vendor-specific extensions); validate a copy of the actual master before operational use.
-
-The first version accepts email text formats. Export Outlook messages as `.eml` or `.txt`; binary `.msg` parsing and direct Microsoft Graph / Outlook sign-in are not included yet. AI suggestions are not persisted between browser sessions. The demo queue is sample data and is removed when a real email extraction succeeds.
+ExcelJS is loaded from jsDelivr in the browser to read and export workbooks. It is a library download, not an AI service; workbook/email contents are not sent to that CDN.
 
 ## Existing data folders
 
-Keep `01_Master`, `02_Backup`, incoming offers, processed offers, and reports as your data workflow. This application is separate in `08_WebApp`; do not put source master workbooks in the app folder.
+Keep master files, backups, incoming offers, processed offers, and reports in their existing data folders. Do not upload those files to the source-code repository.
