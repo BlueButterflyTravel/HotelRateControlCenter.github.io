@@ -7,6 +7,7 @@ Browser-based hotel rate review and Excel export. The app now uses local text ru
 - Upload the Excel master and an Outlook email saved as `.txt`, `.eml`, or `.html`.
 - The browser looks for hotel names from the uploaded master, date ranges, currency and rate patterns, and common supplement terms.
 - Each suggestion stays pending. Edit its fields, verify the market, then approve or reject it.
+- For Charmillion offers covering Russian, CIS & East European markets, the rules create separate Moldova and Kazakhstan offers. They use the regular hotel tabs for Moldova and the `(K)` tabs for Kazakhstan, with the quoted price copied to both market entries.
 - Export a separate `_updated.xlsx` file. The original file on disk is never edited.
 - No OpenAI API call, API key, or server-side email processing is used. The workbook and email text are processed in the browser; review state is not saved after the page is closed or refreshed.
 

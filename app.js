@@ -31,13 +31,21 @@ function parseMaster(wb){
     $("#masterStatus").textContent=t("masterLoaded")+": "+masterFile.name+" · "+masterRows.length+" rows";
   }else{
     masterMode="hotel-tabs";
-    masterRows=wb.worksheets.slice(1).filter(s=>!/^sheet\d+$/i.test(s.name)&&!/^(hotels list|ai rate updates)$/i.test(s.name)).map(s=>({row:null,sheetName:s.name,hotel:s.name,market:"",cols:null}));
+    masterRows=wb.worksheets.filter(s=>!/^sheet\d+$/i.test(s.name)&&!/^(hotels list|ai rate updates)$/i.test(s.name)).map(s=>({row:null,sheetName:s.name,hotel:s.name,market:"",cols:null}));
     $("#masterStatus").textContent=t("masterLoaded")+": "+masterFile.name+" · "+masterRows.length+" hotel tabs"+(lang==="ar"?" · راجع السوق يدويًا":" · market review required");
   }
 }
 
 function matchOffer(offer){
   offer.masterRow=null;offer.masterSheet=null;if(!masterRows.length){offer.confidence=0;return}
+  if(masterMode==="hotel-tabs"){
+    const family=charmillionFamily(offer.hotel);
+    const requested=family&&charmillionSheet(family,offer.market);
+    const direct=offer.sheetName&&masterRows.find(x=>x.sheetName===offer.sheetName);
+    const target=direct||requested;
+    if(target){offer.masterSheet=target.sheetName;offer.confidence=99;return}
+    offer.confidence=0;return;
+  }
   const name=norm(offer.hotel),market=norm(offer.market);let best=null,score=0;
   for(const candidate of masterRows){const hotel=norm(candidate.hotel),mk=norm(candidate.market);const s=(hotel===name?78:hotel.includes(name)||name.includes(hotel)?66:0)+(market&&mk?(mk===market?22:mk.includes(market)||market.includes(mk)?12:0):0);if(s>score){score=s;best=candidate}}
   if(score>=65){if(best.sheetName)offer.masterSheet=best.sheetName;else offer.masterRow=best.row}offer.confidence=Math.min(99,score);
@@ -73,33 +81,52 @@ function extractMoney(lines){
 function detectMarket(lines){const text=lines.join(" ");if(/\b(moldova|moldovan|moldovian)\b/i.test(text)||/مولدوف/i.test(text))return"Moldova";if(/\b(kazakhstan|kazakh|kazakhstanian)\b/i.test(text)||/كازاخستان/i.test(text))return"Kazakhstan";return""}
 function detectSupplements(lines){const patterns=[/\b(?:BB|HB|FB|AI|RO|B&B)\b/i,/half board|full board|all inclusive|bed and breakfast/i,/child(?:ren)?[^\n,;]*/i,/gala[^\n,;]*/i,/supplement[^\n,;]*/i,/transfer[^\n,;]*/i,/tax(?:es)?[^\n,;]*/i,/extra bed[^\n,;]*/i,/cancellation[^\n,;]*/i];const result=[];for(const line of lines){for(const pattern of patterns){const match=line.match(pattern);if(match&&!result.some(x=>norm(x)===norm(match[0])))result.push(match[0].trim())}}return result.slice(0,8)}
 function supplierFrom(lines){const line=lines.find(x=>/^\s*(from|supplier|vendor|المورد|من)\s*:/i.test(x));return line?line.replace(/^\s*(from|supplier|vendor|المورد|من)\s*:\s*/i,"").trim():""}
+const CHARMILLION_HOTELS={
+  aqua:{label:"Charmillion Club Aqua Park",moldova:["CHARMILLION CLUB AQUAPARK","CHARMILLION CLUB AQUA PARK"],kazakhstan:["Charmillion Club Aqua(K)"]},
+  life:{label:"Charmillion Life",moldova:["CHARMILLION SEA LIFE"],kazakhstan:["Charmillion Sea Life(K)"]},
+  garden:{label:"Charmillion Garden",moldova:["CHARMILLION GARDENS AQUAPARK","CHARMILLION GARDEN AQUA PARK"],kazakhstan:["Charmillion Gardens Aqua(K)"]},
+  resort:{label:"Charmillion Club Resort",moldova:["CHARMILLION CLUB RESORT"],kazakhstan:["Charmillion Club(K)","Charmillion Club (K)"]}
+};
+function charmillionFamily(value){
+  const n=norm(value);
+  if(/charmillion\s+club\s+aqua\s*park/.test(n))return"aqua";
+  if(/charmillion\s+(?:sea\s+)?life/.test(n))return"life";
+  if(/charmillion\s+garden/.test(n))return"garden";
+  if(/charmillion\s+club\s+resort/.test(n)||/^charmillion\s+club\s+k$/.test(n))return"resort";
+  return null;
+}
+function charmillionSheet(family,market){
+  const group=CHARMILLION_HOTELS[family];if(!group)return null;
+  const variants=market==="Kazakhstan"?group.kazakhstan:group.moldova;
+  for(const alias of variants){const candidate=masterRows.find(x=>x.sheetName&&norm(x.sheetName)===norm(alias));if(candidate)return candidate}
+  return null;
+}
 function localRuleExtraction(email){
   const lines=cleanEmailText(email).split(/\n+/).map(x=>x.replace(/[\t ]+/g," ").trim()).filter(Boolean);if(!lines.length)return[];
-  const known=masterRows.slice().sort((a,b)=>norm(b.hotel).length-norm(a.hotel).length),market=(()=>{const text=lines.join(" ");return /russian\s*,?\s*cis\s*(?:&|and)\s*east european/i.test(text)?"Russian, CIS & East European":detectMarket(lines)})();
+  const market=(()=>{const text=lines.join(" ");return /russian\s*,?\s*cis\s*(?:&|and)\s*east european/i.test(text)?"Russian, CIS & East European":detectMarket(lines)})();
   const rateLine=/\b(\d[\d,]*(?:\.\d{1,2})?)\s*(USD|EUR|GBP|EGP|AED|SAR|KZT|RUB)\s*(?:from|starting)?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\s*(?:till|to|through|until|-)\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\b/i;
   const hotelHeadings=[];
   for(let i=0;i<lines.length;i++){
     const line=lines[i], m=line.match(rateLine);if(m)continue;
     if(/charmillion\s+club\s+aqua\s*park\s+and\s+charmillion\s+life/i.test(line)){
-      const aqua=known.find(x=>/charmillion.*aqua\s*park/i.test(x.hotel))||{hotel:"Charmillion Club Aqua Park",row:null,sheetName:null},life=known.find(x=>/charmillion\s*life/i.test(x.hotel))||{hotel:"Charmillion Life",row:null,sheetName:null};
-      hotelHeadings.push({i,hotels:[aqua,life]});continue;
+      hotelHeadings.push({i,families:["aqua","life"]});continue;
     }
-    const matches=known.filter(row=>norm(line).includes(norm(row.hotel)));
-    if(matches.length)hotelHeadings.push({i,hotels:matches});
-    else if(/charmillion\s+garden/i.test(line))hotelHeadings.push({i,hotels:[{hotel:"Charmillion Garden",row:null,sheetName:null}]});
-    else if(/charmillion\s+club\s+resort/i.test(line))hotelHeadings.push({i,hotels:[{hotel:"Charmillion Club Resort",row:null,sheetName:null}]});
+    const family=charmillionFamily(line);if(family)hotelHeadings.push({i,families:[family]});
   }
   const terms=lines.filter(x=>/booking window|free policy/i.test(x));
   const found=[];
   for(let h=0;h<hotelHeadings.length;h++){
-    const heading=hotelHeadings[h],stop=hotelHeadings[h+1]?.i??lines.length,hotelList=heading.hotels;
-    if(!hotelList.length)continue;
+    const heading=hotelHeadings[h],stop=hotelHeadings[h+1]?.i??lines.length;
     for(let i=heading.i+1;i<stop;i++){
       const m=lines[i].match(rateLine);if(!m)continue;
       const dates=parseDateTokens(m[3]+" "+m[4]);if(dates.length<2)continue;
-      for(const hotel of hotelList){
-        const supplements=[...terms];
-        found.push({id:crypto.randomUUID(),hotel:hotel.hotel,supplier:supplierFrom(lines)||"Bola Samir",market,start:dates[0],end:dates[1],rate:Number(m[1].replace(/,/g,"")),currency:m[2].toUpperCase(),unit:"per person / night",supplements,confidence:hotel.sheetName?78:90,status:"pending",masterRow:hotel.row,masterSheet:hotel.sheetName||null,ruleNote:"Local rate and stay-period pattern"});
+      for(const family of heading.families){
+        const hotel=CHARMILLION_HOTELS[family];
+        const markets=market==="Russian, CIS & East European"?["Moldova","Kazakhstan"]:[market||""];
+        for(const targetMarket of markets){
+          const sheet=targetMarket?charmillionSheet(family,targetMarket):null;
+          found.push({id:crypto.randomUUID(),hotel:hotel.label,supplier:supplierFrom(lines)||"Bola Samir",market:targetMarket||market,start:dates[0],end:dates[1],rate:Number(m[1].replace(/,/g,"")),currency:m[2].toUpperCase(),unit:"per person / night",supplements:[...terms],confidence:sheet?99:0,status:"pending",masterRow:null,masterSheet:sheet?.sheetName||null,ruleNote:"Local rules; same offer market scope applied to both market tabs"});
+        }
       }
     }
   }
@@ -112,7 +139,7 @@ function render(){
   const q=$("#search").value.trim().toLowerCase();
   const list=offers.filter(o=>(activeFilter==="all"||o.status===activeFilter)&&(activeMarket==="all"||String(o.market||"").toLowerCase().includes(activeMarket.toLowerCase()))&&(!q||(`${o.hotel} ${o.supplier} ${o.market}`).toLowerCase().includes(q)));
   $("#rows").innerHTML=list.map(o=>{
-    const matchLabel=o.masterSheet?(lang==="ar"?t("matchTab"):"Hotel tab found · confirm market"):o.masterRow?t("matchedTag")+" · "+o.confidence+"%":t("unmatched");
+    const matchLabel=o.masterSheet?(lang==="ar"?t("matchTab"):"Hotel tab found · confirm market")+" · "+o.masterSheet:o.masterRow?t("matchedTag")+" · "+o.confidence+"%":t("unmatched");
     const decision=o.demo?`<span class="demo-label">${t("demo")}</span>`:o.status==="approved"?`<button class="action approved" disabled>✓ ${t("approvedTag")}</button>`:o.status==="rejected"?`<span class="sub">${t("rejectedTag")}</span>`:`<button class="action" data-approve="${esc(o.id)}">${t("approve")}</button><button class="action reject" data-reject="${esc(o.id)}">${t("reject")}</button>`;
     const edit=o.demo?"":`<button class="action" data-edit="${esc(o.id)}">${t("edit")}</button> `;
     return `<tr><td><span class="hotel">${esc(o.hotel)}</span><span class="sub">${esc(o.supplier||"—")}</span></td><td>${esc(o.start||"—")}<span class="sub">to ${esc(o.end||"—")}</span></td><td>${esc(o.market||"—")}</td><td><span class="money">${esc(o.currency||"")} ${o.rate?Number(o.rate).toLocaleString():"—"}</span><span class="sub">${esc(t("perPersonNight"))}</span></td><td>${(o.supplements||[]).slice(0,2).map(x=>`<span class="tag">${esc(x)}</span>`).join("")||"—"}</td><td><span class="conf ${o.confidence<90?"review":""}">${matchLabel}</span></td><td>${edit}${decision}</td></tr>`;
