@@ -15,7 +15,7 @@ Browser-based hotel rate review and Excel export. The app now uses local text ru
 
 This is pattern matching, not AI. Supplier layouts vary, so extraction can miss rates or misread a line. It does not invent missing values: inspect and edit every offer before approving it. Binary Outlook `.msg` files are not supported; export as Text Only (`.txt`) or `.eml`. Email attachments such as PDF rate sheets are not parsed in this version.
 
-The app recognizes hotel names that appear in the master workbook. For the current multi-sheet master, it matches a hotel tab by name and flags the market for manual confirmation. Approved results for this template are added to `AI Rate Updates`; the app does not guess which hotel/date/market cell to overwrite. In a simple tabular workbook, it updates only a matched non-formula rate cell. Formula cells and supplement columns are left unchanged. ExcelJS may not preserve every advanced Excel feature, so validate exported copies before operational use.
+The app recognizes hotel names that appear in the master workbook. For the current multi-sheet master, it matches a hotel tab by name and flags the market for manual confirmation. Approved results are added to a separate AI Rate Updates worksheet; export does not guess which hotel/date/market cell to overwrite. The export process retains the original workbook package and only adds a new worksheet, leaving existing worksheet XML (including formulas, drawings, and images) and macro parts untouched. Inspect the updated copy before operational use.
 
 The visible `DEMO` rows are examples only and cannot be exported as approved updates.
 
@@ -25,7 +25,7 @@ The repository root contains `index.html`, `app.js`, and `vercel.json`; use `./`
 
 After the no-API version is deployed, remove the old `OPENAI_API_KEY` environment variable from the Vercel project. The app does not need it anymore. Keep deployment access protection enabled if the dashboard contains internal rates.
 
-ExcelJS is loaded from jsDelivr in the browser to read and export workbooks. It is a library download, not an AI service; workbook/email contents are not sent to that CDN.
+ExcelJS and JSZip are loaded from jsDelivr in the browser. ExcelJS reads the workbook for matching; JSZip adds the approved-rate worksheet while retaining the original workbook parts. These are library downloads, not AI services; workbook/email contents are not sent to those CDNs.
 
 ## Existing data folders
 
