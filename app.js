@@ -7,7 +7,30 @@ const T = {
   }
 };
 
-let lang="en", masterWorkbook=null, masterFile=null, masterRows=[], masterMode="table", emailText="";
+Object.assign(T.en,{
+  step2:"Local rules extract offer details",step2sub:"Hotel, dates, currency, rate and supplements.",
+  step4sub:"Approved rates update matching DBL formulas; other formulas stay unchanged.",
+  safety:"No AI API is called. Keep each offer pending until you verify the hotel, market, dates and target cell.",
+  formulaSafe:"Approved per-person prices update the matching DBL formula as =price*2; other formulas stay unchanged.",
+  matchTab:"Rate cell found · confirm market",noCell:"Hotel sheet found · no exact date/DBL cell",unmatchedApprove:"Resolve the hotel, market and exact rate cell before approval.",
+  exportUnmatched:"Some approved offers have no exact date and DBL cell match. Edit or remove them before export.",
+  conflictCell:"Two approved offers target the same master cell with different prices.",
+  noFormulaCell:"The matched DBL cell is not a formula cell, so it was not changed. Review the master manually.",
+  masterLoading:"Reading master workbook…",masterLoadError:"Could not read the workbook. Choose a valid .xlsx or .xlsm file.",emailLoading:"Reading supplier email…"
+});
+Object.assign(T.ar,{
+  step2:"القواعد المحلية تستخرج بيانات العرض",step2sub:"الفندق والتواريخ والعملة والسعر والإضافات.",
+  step4sub:"تحدّث الأسعار المعتمدة معادلات DBL المطابقة، وتبقى المعادلات الأخرى كما هي.",
+  safety:"لا يتم استدعاء واجهة ذكاء اصطناعي. أبقِ كل عرض معلّقًا حتى تتحقق من الفندق والسوق والتواريخ والخلية المستهدفة.",
+  formulaSafe:"تحدّث الأسعار المعتمدة للفرد معادلة DBL المطابقة بصيغة =السعر*2؛ وتبقى المعادلات الأخرى كما هي.",
+  matchTab:"تم تحديد خلية السعر · تحقق من السوق",noCell:"وُجد تبويب الفندق · لا توجد مطابقة دقيقة للتاريخ وخلية DBL",unmatchedApprove:"تحقق من الفندق والسوق وخلية السعر الدقيقة قبل الاعتماد.",
+  exportUnmatched:"بعض العروض المعتمدة لا تطابق تاريخًا وخلية DBL بدقة. عدّلها أو أزلها قبل التصدير.",
+  conflictCell:"يوجد عرضان معتمدان يستهدفان الخلية نفسها بسعرين مختلفين.",
+  noFormulaCell:"خلية DBL المطابقة ليست خلية معادلة، لذلك لم تتغير. راجع الماستر يدويًا.",
+  masterLoading:"جارٍ قراءة ملف الماستر…",masterLoadError:"تعذرت قراءة الماستر. اختر ملف ‎.xlsx أو ‎.xlsm صالحًا.",emailLoading:"جارٍ قراءة بريد المورّد…"
+});
+
+let lang="en", masterWorkbook=null, masterFile=null, masterRows=[], masterMode="table", emailText="", masterLoading=false, emailLoading=false;
 let offers=[
   {id:"d1",hotel:"SAVOY",supplier:"Sunrise Travel",market:"Moldova",start:"2026-12-18",end:"2026-12-25",rate:148,currency:"USD",supplements:["HB","Child 50%"],confidence:94,status:"pending",demo:true},
   {id:"d2",hotel:"GRAND OASIS",supplier:"Atlas Holidays",market:"Kazakhstan",start:"2027-01-04",end:"2027-01-08",rate:126,currency:"USD",supplements:["BB","New Year gala"],confidence:87,status:"pending",demo:true},
@@ -20,6 +43,39 @@ function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;"
 function setLang(){document.documentElement.lang=lang;$("#app").dir=lang==="ar"?"rtl":"ltr";$$('[data-t]').forEach(el=>{if(T[lang][el.dataset.t])el.textContent=T[lang][el.dataset.t]});$("#langBtn").textContent=lang==="en"?"العربية":"English";$("#search").placeholder=t("search");render()}
 function norm(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\u0600-\u06ff]+/g," ").trim()}
 function findHeader(headers,terms){return headers.findIndex(h=>terms.some(term=>norm(h).includes(norm(term))))}
+
+function cellText(cell){
+  const value=cell?.value;
+  if(typeof value==="string"||typeof value==="number")return String(value);
+  if(value&&typeof value==="object"){
+    if(typeof value.text==="string")return value.text;
+    if(Array.isArray(value.richText))return value.richText.map(x=>x.text||"").join("");
+  }
+  return String(cell?.text||"");
+}
+
+function findRateTarget(sheetName,offer){
+  if(!masterWorkbook||!sheetName||!offer.start||!offer.end)return null;
+  const sheet=masterWorkbook.getWorksheet(sheetName);if(!sheet)return null;
+  const lastHeaderRow=Math.min(sheet.rowCount,60),lastHeaderColumn=Math.min(sheet.columnCount,20);
+  for(let row=1;row<=lastHeaderRow;row++){
+    for(let column=2;column<=lastHeaderColumn;column++){
+      const headerText=cellText(sheet.getCell(row,column)).trim();
+      if(!headerText||!/^[\d\s./-]+$/.test(headerText))continue;
+      const dates=parseDateTokens(headerText);
+      let exactPeriod=false;
+      for(let i=0;i<dates.length-1;i++)if(dates[i]===offer.start&&dates[i+1]===offer.end){exactPeriod=true;break}
+      if(!exactPeriod)continue;
+      for(let dblRow=row+1;dblRow<=Math.min(row+8,sheet.rowCount);dblRow++){
+        if(norm(cellText(sheet.getCell(dblRow,1)))!=="dbl")continue;
+        const rateCell=sheet.getCell(dblRow,column),value=rateCell.value;
+        if(!value||typeof value!=="object"||typeof value.formula!=="string")return null;
+        return{sheetName,cellRef:rateCell.address,headerRow:row,row:dblRow,column,previousFormula:"="+value.formula};
+      }
+    }
+  }
+  return null;
+}
 
 function parseMaster(wb){
   masterRows=[];const first=wb.worksheets[0];if(!first)return;
@@ -37,18 +93,18 @@ function parseMaster(wb){
 }
 
 function matchOffer(offer){
-  offer.masterRow=null;offer.masterSheet=null;if(!masterRows.length){offer.confidence=0;return}
+  offer.masterRow=null;offer.masterSheet=null;offer.masterCell=null;if(!masterRows.length){offer.confidence=0;return}
   if(masterMode==="hotel-tabs"){
     const family=charmillionFamily(offer.hotel);
     const requested=family&&charmillionSheet(family,offer.market);
     const direct=offer.sheetName&&masterRows.find(x=>x.sheetName===offer.sheetName);
     const target=direct||requested;
-    if(target){offer.masterSheet=target.sheetName;offer.confidence=99;return}
+    if(target){offer.masterSheet=target.sheetName;offer.masterCell=findRateTarget(target.sheetName,offer);offer.confidence=offer.masterCell?99:72;return}
     offer.confidence=0;return;
   }
   const name=norm(offer.hotel),market=norm(offer.market);let best=null,score=0;
   for(const candidate of masterRows){const hotel=norm(candidate.hotel),mk=norm(candidate.market);const s=(hotel===name?78:hotel.includes(name)||name.includes(hotel)?66:0)+(market&&mk?(mk===market?22:mk.includes(market)||market.includes(mk)?12:0):0);if(s>score){score=s;best=candidate}}
-  if(score>=65){if(best.sheetName)offer.masterSheet=best.sheetName;else offer.masterRow=best.row}offer.confidence=Math.min(99,score);
+  if(score>=65){if(best.sheetName){offer.masterSheet=best.sheetName;offer.masterCell=findRateTarget(best.sheetName,offer)}else offer.masterRow=best.row}offer.confidence=Math.min(99,score);
 }
 
 async function readTextFile(file){
@@ -97,6 +153,7 @@ function charmillionFamily(value){
 }
 function charmillionSheet(family,market){
   const group=CHARMILLION_HOTELS[family];if(!group)return null;
+  if(market!=="Kazakhstan"&&market!=="Moldova")return null;
   const variants=market==="Kazakhstan"?group.kazakhstan:group.moldova;
   for(const alias of variants){const candidate=masterRows.find(x=>x.sheetName&&norm(x.sheetName)===norm(alias));if(candidate)return candidate}
   return null;
@@ -113,7 +170,7 @@ function localRuleExtraction(email){
     }
     const family=charmillionFamily(line);if(family)hotelHeadings.push({i,families:[family]});
   }
-  const terms=lines.filter(x=>/booking window|free policy/i.test(x));
+  const terms=[...new Map(lines.filter(x=>/booking window|free policy/i.test(x)).map(x=>[norm(x),x])).values()];
   const found=[];
   for(let h=0;h<hotelHeadings.length;h++){
     const heading=hotelHeadings[h],stop=hotelHeadings[h+1]?.i??lines.length;
@@ -139,33 +196,39 @@ function render(){
   const q=$("#search").value.trim().toLowerCase();
   const list=offers.filter(o=>(activeFilter==="all"||o.status===activeFilter)&&(activeMarket==="all"||String(o.market||"").toLowerCase().includes(activeMarket.toLowerCase()))&&(!q||(`${o.hotel} ${o.supplier} ${o.market}`).toLowerCase().includes(q)));
   $("#rows").innerHTML=list.map(o=>{
-    const matchLabel=o.masterSheet?(lang==="ar"?t("matchTab"):"Hotel tab found · confirm market")+" · "+o.masterSheet:o.masterRow?t("matchedTag")+" · "+o.confidence+"%":t("unmatched");
+    const matchLabel=o.masterCell?t("matchTab")+" · "+o.masterSheet+"!"+o.masterCell.cellRef:o.masterSheet?t("noCell")+" · "+o.masterSheet:o.masterRow?t("noCell")+" · row "+o.masterRow:t("unmatched");
     const decision=o.demo?`<span class="demo-label">${t("demo")}</span>`:o.status==="approved"?`<button class="action approved" disabled>✓ ${t("approvedTag")}</button>`:o.status==="rejected"?`<span class="sub">${t("rejectedTag")}</span>`:`<button class="action" data-approve="${esc(o.id)}">${t("approve")}</button><button class="action reject" data-reject="${esc(o.id)}">${t("reject")}</button>`;
     const edit=o.demo?"":`<button class="action" data-edit="${esc(o.id)}">${t("edit")}</button> `;
     return `<tr><td><span class="hotel">${esc(o.hotel)}</span><span class="sub">${esc(o.supplier||"—")}</span></td><td>${esc(o.start||"—")}<span class="sub">to ${esc(o.end||"—")}</span></td><td>${esc(o.market||"—")}</td><td><span class="money">${esc(o.currency||"")} ${o.rate?Number(o.rate).toLocaleString():"—"}</span><span class="sub">${esc(t("perPersonNight"))}</span></td><td>${(o.supplements||[]).slice(0,2).map(x=>`<span class="tag">${esc(x)}</span>`).join("")||"—"}</td><td><span class="conf ${o.confidence<90?"review":""}">${matchLabel}</span></td><td>${edit}${decision}</td></tr>`;
   }).join("");
   $("#empty").hidden=list.length>0;
-  $("#statOffers").textContent=String(offers.length).padStart(2,"0");$("#statPending").textContent=String(offers.filter(o=>o.status==="pending"&&!o.demo).length).padStart(2,"0");$("#statMatched").textContent=String(offers.filter(o=>o.masterRow||o.masterSheet).length).padStart(2,"0");$("#statApproved").textContent=String(offers.filter(o=>o.status==="approved"&&!o.demo).length).padStart(2,"0");$("#demoLabel").style.display=offers.some(o=>o.demo)?"inline-block":"none";
+  $("#statOffers").textContent=String(offers.length).padStart(2,"0");$("#statPending").textContent=String(offers.filter(o=>o.status==="pending"&&!o.demo).length).padStart(2,"0");$("#statMatched").textContent=String(offers.filter(o=>o.masterCell).length).padStart(2,"0");$("#statApproved").textContent=String(offers.filter(o=>o.status==="approved"&&!o.demo).length).padStart(2,"0");$("#demoLabel").style.display=offers.some(o=>o.demo)?"inline-block":"none";
   $$('[data-approve]').forEach(b=>b.onclick=()=>decide(b.dataset.approve,"approved"));$$('[data-reject]').forEach(b=>b.onclick=()=>decide(b.dataset.reject,"rejected"));$$('[data-edit]').forEach(b=>b.onclick=()=>openEditor(b.dataset.edit));
 }
-function decide(id,status){const offer=offers.find(x=>x.id===id);if(!offer)return;offer.status=status;audit.push({time:new Date().toLocaleString(),action:status,hotel:offer.hotel,rate:offer.rate});render();toast(status==="approved"?t("approvedTag"):t("rejectedTag"))}
+function decide(id,status){const offer=offers.find(x=>x.id===id);if(!offer)return;if(status==="approved"&&(!offer.masterSheet||!offer.masterCell)){toast(t("unmatchedApprove"));return}offer.status=status;audit.push({time:new Date().toLocaleString(),action:status,hotel:offer.hotel,rate:offer.rate,cell:offer.masterCell?.cellRef||""});render();toast(status==="approved"?t("approvedTag"):t("rejectedTag"))}
 
 function openEditor(id=null){editingOfferId=id;const offer=id?offers.find(x=>x.id===id):{hotel:"",supplier:"",market:"",start:"",end:"",rate:"",currency:"",supplements:[]};$("#editTitle").textContent=t(id?"editOffer":"newOffer");$("#editHotel").value=offer.hotel||"";$("#editSupplier").value=offer.supplier||"";$("#editMarket").value=offer.market||"";$("#editStart").value=offer.start||"";$("#editEnd").value=offer.end||"";$("#editRate").value=offer.rate||"";$("#editCurrency").value=offer.currency||"";$("#editSupplements").value=(offer.supplements||[]).join(", ");$("#editModal").style.display="grid"}
 function saveEditedOffer(approve=false){
   const values={hotel:$("#editHotel").value.trim(),supplier:$("#editSupplier").value.trim(),market:$("#editMarket").value.trim(),start:$("#editStart").value.trim(),end:$("#editEnd").value.trim(),rate:Number(String($("#editRate").value).replace(/,/g,""))||0,unit:"per person / night",currency:$("#editCurrency").value.trim().toUpperCase(),supplements:$("#editSupplements").value.split(",").map(x=>x.trim()).filter(Boolean)};
   if(!values.hotel){toast(lang==="ar"?"أدخل اسم الفندق أولًا.":"Enter a hotel name first.");return}
   let offer=editingOfferId?offers.find(x=>x.id===editingOfferId):null;
-  if(offer){Object.assign(offer,values,{demo:false,status:approve?"approved":"pending"});audit.push({time:new Date().toLocaleString(),action:"Offer edited",hotel:offer.hotel,rate:offer.rate})}
-  else{offer={id:crypto.randomUUID(),...values,confidence:0,status:approve?"approved":"pending",masterRow:null,masterSheet:null,demo:false};offers.unshift(offer);audit.push({time:new Date().toLocaleString(),action:"Manual offer added",hotel:offer.hotel,rate:offer.rate})}
-  matchOffer(offer);$("#editModal").style.display="none";render();toast(t(approve?"approvedTag":editingOfferId?"editSaved":"manualAdded"));
+  if(offer){Object.assign(offer,values,{demo:false,status:"pending"})}
+  else{offer={id:crypto.randomUUID(),...values,confidence:0,status:"pending",masterRow:null,masterSheet:null,masterCell:null,demo:false};offers.unshift(offer)}
+  matchOffer(offer);
+  if(approve&&(!offer.masterSheet||!offer.masterCell)){render();toast(t("unmatchedApprove"));return}
+  if(approve)offer.status="approved";
+  audit.push({time:new Date().toLocaleString(),action:editingOfferId?"Offer edited":"Manual offer added",hotel:offer.hotel,rate:offer.rate,cell:offer.masterCell?.cellRef||""});
+  $("#editModal").style.display="none";render();toast(t(approve?"approvedTag":editingOfferId?"editSaved":"manualAdded"));
 }
 
 $("#langBtn").onclick=()=>{lang=lang==="en"?"ar":"en";setLang()};$("#search").oninput=render;
 $$('[data-filter]').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;$$('[data-filter]').forEach(x=>x.classList.toggle("active",x===b));render()});
 $$('[data-market]').forEach(b=>b.onclick=()=>{activeMarket=b.dataset.market;$$('[data-market]').forEach(x=>x.classList.toggle("active",x===b));render()});
-$("#masterFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());masterWorkbook=wb;masterFile=file;parseMaster(wb);$("#masterFileName").textContent=file.name;toast(t("masterLoaded"))}catch{toast("Could not read workbook. Please use .xlsx/.xlsm.")}};
-$("#emailFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{emailText=await readTextFile(file);$("#emailFileName").textContent=file.name;$("#progress").textContent=t("emailLoaded")}catch{$("#progress").textContent=t("errorFile")}};
-$("#processBtn").onclick=()=>{if(!masterFile||!emailText){toast(t("needFiles"));return}$("#progress").textContent=t("loading");const extracted=localRuleExtraction(emailText);if(!extracted.length){$("#progress").textContent=t("noExtract");return}offers=offers.filter(o=>!o.demo);for(const offer of extracted){matchOffer(offer);offers.unshift(offer);audit.push({time:new Date().toLocaleString(),action:"Local rule extraction",hotel:offer.hotel,rate:offer.rate})}$("#progress").textContent=t("extractDone");render();toast(t("extractDone"))};
+function syncProcessButton(){const ready=Boolean(masterWorkbook&&masterFile&&emailText)&&!masterLoading&&!emailLoading;$("#processBtn").disabled=!ready;return ready}
+syncProcessButton();
+$("#masterFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;masterLoading=true;masterWorkbook=null;masterFile=null;masterRows=[];$("#masterFileName").textContent=file.name;$("#masterStatus").textContent=t("masterLoading");syncProcessButton();try{const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());masterWorkbook=wb;masterFile=file;parseMaster(wb);toast(t("masterLoaded"))}catch{masterWorkbook=null;masterFile=null;masterRows=[];$("#masterStatus").textContent=t("masterLoadError");toast(t("masterLoadError"))}finally{masterLoading=false;syncProcessButton()}};
+$("#emailFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;emailLoading=true;emailText="";$("#emailFileName").textContent="";$("#progress").textContent=t("emailLoading");syncProcessButton();try{emailText=await readTextFile(file);$("#emailFileName").textContent=file.name;$("#progress").textContent=t("emailLoaded")}catch{$("#progress").textContent=t("errorFile")}finally{emailLoading=false;syncProcessButton()}};
+$("#processBtn").onclick=()=>{if(!syncProcessButton()){toast(masterLoading||emailLoading?t("loading"):t("needFiles"));return}$("#progress").textContent=t("loading");const extracted=localRuleExtraction(emailText);if(!extracted.length){$("#progress").textContent=t("noExtract");return}offers=offers.filter(o=>!o.demo);for(const offer of extracted){matchOffer(offer);offers.unshift(offer);audit.push({time:new Date().toLocaleString(),action:"Local rule extraction",hotel:offer.hotel,rate:offer.rate})}$("#progress").textContent=t("extractDone");render();toast(t("extractDone"))};
 $("#addOfferBtn").onclick=()=>openEditor();$("#cancelEdit").onclick=()=>$("#editModal").style.display="none";$("#saveOffer").onclick=()=>saveEditedOffer(false);$("#saveApprove").onclick=()=>saveEditedOffer(true);$("#editModal").onclick=e=>{if(e.target.id==="editModal")e.currentTarget.style.display="none"};
 
 const OOXML={main:"http://schemas.openxmlformats.org/spreadsheetml/2006/main",docRel:"http://schemas.openxmlformats.org/officeDocument/2006/relationships",pkgRel:"http://schemas.openxmlformats.org/package/2006/relationships",content:"http://schemas.openxmlformats.org/package/2006/content-types"};
@@ -173,6 +236,20 @@ function parsePackageXml(source,path){const doc=new DOMParser().parseFromString(
 function xmlSafe(value){return String(value??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")}
 function excelColumn(index){let result="";for(index++;index;index=Math.floor((index-1)/26))result=String.fromCharCode(65+(index-1)%26)+result;return result}
 function cellXml(reference,value){if(typeof value==="number"&&Number.isFinite(value))return`<c r="${reference}"><v>${value}</v></c>`;return`<c r="${reference}" t="inlineStr"><is><t xml:space="preserve">${xmlSafe(value)}</t></is></c>`}
+
+function patchRateFormula(sheetDocument,cellRef,formula,result){
+  const cell=[...sheetDocument.getElementsByTagNameNS(OOXML.main,"c")].find(x=>x.getAttribute("r")===cellRef);
+  if(!cell)throw new Error(`Master cell not found: ${cellRef}`);
+  let formulaNode=cell.getElementsByTagNameNS(OOXML.main,"f")[0];
+  if(!formulaNode)throw new Error(`Master cell is not a formula: ${cellRef}`);
+  for(const attribute of [...formulaNode.attributes])formulaNode.removeAttribute(attribute.name);
+  formulaNode.textContent=formula;
+  let valueNode=cell.getElementsByTagNameNS(OOXML.main,"v")[0];
+  if(!valueNode){valueNode=sheetDocument.createElementNS(OOXML.main,"v");cell.appendChild(valueNode)}
+  valueNode.textContent=String(result);
+  cell.removeAttribute("t");
+}
+
 async function appendApprovedRatesToOriginal(file,approved){
   if(!window.JSZip)throw new Error("JSZip is unavailable");
   const zip=await JSZip.loadAsync(await file.arrayBuffer());
@@ -180,27 +257,54 @@ async function appendApprovedRatesToOriginal(file,approved){
   if(!workbookText||!relsText||!typesText)throw new Error("Workbook package is incomplete");
   const workbook=parsePackageXml(workbookText,"xl/workbook.xml"),rels=parsePackageXml(relsText,"xl/_rels/workbook.xml.rels"),types=parsePackageXml(typesText,"[Content_Types].xml");
   const sheets=workbook.getElementsByTagNameNS(OOXML.main,"sheets")[0];if(!sheets)throw new Error("Workbook sheets are missing");
-  const existingNames=[...sheets.getElementsByTagNameNS(OOXML.main,"sheet")].map(s=>s.getAttribute("name").toLowerCase());
-  let sheetName="AI Rate Updates",suffix=2;while(existingNames.includes(sheetName.toLowerCase()))sheetName=`AI Rate Updates ${suffix++}`;
-  const existingIds=[...sheets.getElementsByTagNameNS(OOXML.main,"sheet")].map(s=>Number(s.getAttribute("sheetId"))||0);const sheetId=Math.max(0,...existingIds)+1;
-  const usedRelIds=[...rels.getElementsByTagNameNS(OOXML.pkgRel,"Relationship")].map(r=>r.getAttribute("Id"));let relNumber=1;while(usedRelIds.includes("rId"+relNumber))relNumber++;const relId="rId"+relNumber;
-  let sheetNumber=1;while(zip.file(`xl/worksheets/sheet${sheetNumber}.xml`))sheetNumber++;const sheetPath=`xl/worksheets/sheet${sheetNumber}.xml`;
+  const sheetNodes=[...sheets.getElementsByTagNameNS(OOXML.main,"sheet")],relationshipNodes=[...rels.getElementsByTagNameNS(OOXML.pkgRel,"Relationship")];
+  const relationById=new Map(relationshipNodes.map(r=>[r.getAttribute("Id"),r])),sheetDocumentByPath=new Map(),updateByCell=new Map();
+  for(const offer of approved){
+    if(!offer.masterSheet||!offer.masterCell)throw new Error(`No exact master cell match for ${offer.hotel} ${offer.start}-${offer.end}`);
+    const rate=Number(offer.rate);if(!Number.isFinite(rate)||rate<=0)throw new Error(`Invalid approved rate for ${offer.hotel}`);
+    const key=`${offer.masterSheet}!${offer.masterCell.cellRef}`.toLowerCase(),formula=`${rate}*2`;
+    const prior=updateByCell.get(key);if(prior&&prior.formula!==formula)throw new Error(t("conflictCell"));
+    if(prior)continue;
+    const sheetNode=sheetNodes.find(s=>s.getAttribute("name")===offer.masterSheet);if(!sheetNode)throw new Error(`Master sheet not found: ${offer.masterSheet}`);
+    const relationId=sheetNode.getAttributeNS(OOXML.docRel,"id")||sheetNode.getAttribute("r:id"),relation=relationById.get(relationId);if(!relation)throw new Error(`Worksheet relationship missing for ${offer.masterSheet}`);
+    const sheetPath=new URL(relation.getAttribute("Target"),"https://package/xl/workbook.xml").pathname.replace(/^\/+/,"");
+    if(!sheetDocumentByPath.has(sheetPath)){const source=await zip.file(sheetPath)?.async("string");if(!source)throw new Error(`Worksheet XML missing: ${sheetPath}`);sheetDocumentByPath.set(sheetPath,parsePackageXml(source,sheetPath))}
+    const formulaValue=`${rate}*2`;
+    patchRateFormula(sheetDocumentByPath.get(sheetPath),offer.masterCell.cellRef,formulaValue,rate*2);
+    updateByCell.set(key,{sheetPath,cellRef:offer.masterCell.cellRef,formula:"="+formulaValue,result:rate*2});
+  }
+  const serializer=new XMLSerializer();
+  for(const[path,document]of sheetDocumentByPath)zip.file(path,serializer.serializeToString(document));
+  let calcPr=workbook.getElementsByTagNameNS(OOXML.main,"calcPr")[0];if(!calcPr){calcPr=workbook.createElementNS(OOXML.main,"calcPr");workbook.documentElement.appendChild(calcPr)}
+  calcPr.setAttribute("calcMode","auto");calcPr.setAttribute("fullCalcOnLoad","1");calcPr.setAttribute("forceFullCalc","1");
+  if(zip.file("xl/calcChain.xml")){
+    zip.remove("xl/calcChain.xml");
+    for(const item of relationshipNodes)if(item.getAttribute("Type").endsWith("/calcChain"))rels.documentElement.removeChild(item);
+    for(const item of [...types.getElementsByTagNameNS(OOXML.content,"Override")])if(item.getAttribute("PartName")==="/xl/calcChain.xml")types.documentElement.removeChild(item);
+  }
+
+  const existingNames=sheetNodes.map(s=>s.getAttribute("name").toLowerCase());
+  let sheetName="Approved Rate Updates",suffix=2;while(existingNames.includes(sheetName.toLowerCase()))sheetName=`Approved Rate Updates ${suffix++}`;
+  const existingIds=sheetNodes.map(s=>Number(s.getAttribute("sheetId"))||0);const sheetId=Math.max(0,...existingIds)+1;
+  const usedRelIds=relationshipNodes.map(r=>r.getAttribute("Id"));let relNumber=1;while(usedRelIds.includes("rId"+relNumber))relNumber++;const relId="rId"+relNumber;
+  let sheetNumber=1;while(zip.file(`xl/worksheets/sheet${sheetNumber}.xml`))sheetNumber++;const reportPath=`xl/worksheets/sheet${sheetNumber}.xml`;
   const sheetNode=workbook.createElementNS(OOXML.main,"sheet");sheetNode.setAttribute("name",sheetName);sheetNode.setAttribute("sheetId",String(sheetId));sheetNode.setAttributeNS(OOXML.docRel,"r:id",relId);sheets.appendChild(sheetNode);
   const relation=rels.createElementNS(OOXML.pkgRel,"Relationship");relation.setAttribute("Id",relId);relation.setAttribute("Type",OOXML.docRel+"/worksheet");relation.setAttribute("Target",`worksheets/sheet${sheetNumber}.xml`);rels.documentElement.appendChild(relation);
-  const override=types.createElementNS(OOXML.content,"Override");override.setAttribute("PartName","/"+sheetPath);override.setAttribute("ContentType","application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml");types.documentElement.appendChild(override);
-  const headers=["Hotel","Supplier","Market","Valid from","Valid to","Approved rate","Rate basis","Currency","Supplements / terms","Matched master tab","Market scope","Status"];
-  const rows=[headers,...approved.map(o=>[o.hotel,o.supplier||"",o.market||"",o.start||"",o.end||"",Number(o.rate),o.unit||"per person / night",o.currency||"",(o.supplements||[]).join("; "),o.masterSheet||"Needs matching","Same supplier price for this market","Approved by user"])];
+  const override=types.createElementNS(OOXML.content,"Override");override.setAttribute("PartName","/"+reportPath);override.setAttribute("ContentType","application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml");types.documentElement.appendChild(override);
+  const headers=["Hotel","Supplier","Market","Valid from","Valid to","Approved rate / person / night","Formula written","Updated master cell","Currency","Supplements / terms","Matched master tab","Status"];
+  const rows=[headers,...approved.map(o=>[o.hotel,o.supplier||"",o.market||"",o.start||"",o.end||"",Number(o.rate),"="+Number(o.rate)+"*2",`${o.masterSheet}!${o.masterCell.cellRef}`,o.currency||"",(o.supplements||[]).join("; "),o.masterSheet||"Needs matching","Approved by user"])];
   const rowXml=rows.map((row,r)=>`<row r="${r+1}">${row.map((value,c)=>cellXml(excelColumn(c)+(r+1),value)).join("")}</row>`).join("");
   const worksheetXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${OOXML.main}" xmlns:r="${OOXML.docRel}"><dimension ref="A1:L${rows.length}"/><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><sheetData>${rowXml}</sheetData><autoFilter ref="A1:L${rows.length}"/><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>`;
-  const serializer=new XMLSerializer();zip.file("xl/workbook.xml",serializer.serializeToString(workbook));zip.file("xl/_rels/workbook.xml.rels",serializer.serializeToString(rels));zip.file("[Content_Types].xml",serializer.serializeToString(types));zip.file(sheetPath,worksheetXml);
+  zip.file("xl/workbook.xml",serializer.serializeToString(workbook));zip.file("xl/_rels/workbook.xml.rels",serializer.serializeToString(rels));zip.file("[Content_Types].xml",serializer.serializeToString(types));zip.file(reportPath,worksheetXml);
   const isMacro=/\.xlsm$/i.test(file.name),mime=isMacro?"application/vnd.ms-excel.sheet.macroEnabled.12":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   const blob=await zip.generateAsync({type:"blob",mimeType:mime,compression:"DEFLATE",compressionOptions:{level:6}});
-  return{blob,sheetName,mime};
+  return{blob,sheetName,mime,updatedCells:updateByCell.size};
 }
 $("#exportBtn").onclick=async()=>{
   if(!masterWorkbook||!masterFile){toast(t("exportNeed"));return}const approved=offers.filter(o=>o.status==="approved"&&!o.demo&&Number(o.rate)>0);if(!approved.length){toast(t("exportNone"));return}
+  if(approved.some(o=>!o.masterCell||!o.masterSheet)){toast(t("exportUnmatched"));return}
   try{
-    const{blob}=await appendApprovedRatesToOriginal(masterFile,approved),link=document.createElement("a"),url=URL.createObjectURL(blob),extension=/\.xlsm$/i.test(masterFile.name)?".xlsm":".xlsx";link.href=url;link.download=(masterFile.name.replace(/\.(xlsx|xlsm)$/i,"")||"Hotel_Rates_Master")+"_updated"+extension;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);audit.push({time:new Date().toLocaleString(),action:"Excel exported safely",hotel:approved.length+" approved rows",rate:""});toast(t("exportDone"));
+    const{blob,updatedCells}=await appendApprovedRatesToOriginal(masterFile,approved),link=document.createElement("a"),url=URL.createObjectURL(blob),extension=/\.xlsm$/i.test(masterFile.name)?".xlsm":".xlsx";link.href=url;link.download=(masterFile.name.replace(/\.(xlsx|xlsm)$/i,"")||"Hotel_Rates_Master")+"_updated"+extension;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);audit.push({time:new Date().toLocaleString(),action:"Master formulas updated and report exported",hotel:updatedCells+" cells",rate:""});toast(t("exportDone"));
   }catch(error){console.error(error);toast("Safe export failed. The original workbook was not changed; please try again.")}
 };
 
