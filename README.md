@@ -4,7 +4,7 @@ Browser-based hotel rate review and Excel export. The app now uses local text ru
 
 ## Current workflow
 
-- Upload the Excel master and an Outlook email saved as `.txt`, `.eml`, or `.html`.
+- Upload the Excel master, then either paste the supplier email text into the dashboard or upload an email saved as `.txt`, `.eml`, or `.html`.
 - The browser looks for hotel names from the uploaded master, date ranges, currency and rate patterns, and common supplement terms.
 - Each suggestion stays pending. Verify the hotel, market, date range, per-person rate and target DBL cell, then approve or reject it.
 - For Charmillion offers covering Russian, CIS & East European markets, the rules create separate Moldova and Kazakhstan offers. They use the regular hotel tabs for Moldova and the `(K)` tabs for Kazakhstan, with the quoted price copied to both market entries.
@@ -13,7 +13,7 @@ Browser-based hotel rate review and Excel export. The app now uses local text ru
 
 ## Rules-based limits
 
-This is pattern matching, not AI. Supplier layouts vary, so extraction can miss rates or misread a line. It does not invent missing values: inspect and edit every offer before approving it. Binary Outlook `.msg` files are not supported; export as Text Only (`.txt`) or `.eml`. Email attachments such as PDF rate sheets are not parsed in this version.
+This is pattern matching, not AI. Supplier layouts vary, so extraction can miss rates or misread a line. It does not invent missing values: inspect and edit every offer before approving it. Binary Outlook `.msg` files are not supported as uploads; copy/paste the message text or export as Text Only (`.txt`) or `.eml`. Email attachments such as PDF rate sheets are not parsed in this version.
 
 The app recognizes Charmillion hotel tabs in the multi-sheet master, selects the Moldova or Kazakhstan tab from the market, and matches an exact date header plus the first DBL row. Approval is blocked when the exact target cell cannot be confirmed. The export patches only approved DBL formula cells and adds an `Approved Rate Updates` report sheet while retaining the other workbook package parts, formulas, drawings, images and macro parts. Inspect the updated copy before operational use.
 
@@ -30,3 +30,7 @@ ExcelJS and JSZip are loaded from jsDelivr in the browser. ExcelJS reads the wor
 ## Existing data folders
 
 Keep master files, backups, incoming offers, processed offers, and reports in their existing data folders. Do not upload those files to the source-code repository.
+
+## Use this project on another computer
+
+The source project is the GitHub repository [BlueButterflyTravel/HotelRateControlCenter.github.io](https://github.com/BlueButterflyTravel/HotelRateControlCenter.github.io). On each computer, clone it with `git clone https://github.com/BlueButterflyTravel/HotelRateControlCenter.github.io.git`, then open the cloned `HotelRateControlCenter.github.io` folder as a project in Codex. Pull before starting work on a device, then commit and push after changes so another device can pull the same version. Codex's local project list is stored on each device; GitHub keeps the project files and their version history in sync. Master workbooks and supplier emails stay on the user's device and should not be committed.

@@ -3,3 +3,13 @@
 !.env.example
 .vercel
 node_modules
+
+# Local rate workbooks and supplier email exports
+*.xlsx
+*.xlsm
+*.eml
+*.msg
+/master-files/
+/incoming-offers/
+/processed-offers/
+/reports/
